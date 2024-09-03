@@ -8,6 +8,7 @@ import { UserHandle } from "@/components/user/UserHandle";
 import { UserName } from "@/components/user/UserName";
 import { UserSocials } from "@/components/user/UserSocials";
 import { getAuthorizedClients } from "@/lib/getAuthorizedClients";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 export async function generateMetadata({
@@ -32,7 +33,7 @@ const user = async ({ params }: { params: { user: string } }) => {
 		return notFound();
 	}
 
-	const isUserProfile = profile.id === userProfileId
+	const isUserProfile = profile.id === userProfileId;
 
 	return (
 		<div className="flex flex-col items-center justify-center w-[100%] sm:w-[70%] mx-auto">
@@ -43,18 +44,25 @@ const user = async ({ params }: { params: { user: string } }) => {
 						{profile?.handle?.localName}'s blog
 					</h1>
 					<div className="flex flex-row gap-4">
-						<Button variant="ghost" className="text-lg">
-							Published
-						</Button>
-						{isUserProfile && (
+						<Link href={`/u/${params.user}`}>
 							<Button variant="ghost" className="text-lg">
-								Drafts
+								Published
 							</Button>
-						)}
+						</Link>
 
-						<Button variant="ghost" className="text-lg">
-							All
-						</Button>
+						<Link href={`/u/${params.user}/all`}>
+							<Button variant="ghost" className="text-lg">
+								All
+							</Button>
+						</Link>
+
+						{isUserProfile && (
+							<Link href={`/u/${params.user}/drafts`}>
+								<Button variant="ghost" className="text-lg">
+									Drafts
+								</Button>
+							</Link>
+						)}
 					</div>
 					<UserContent profile={profile} />
 				</div>
