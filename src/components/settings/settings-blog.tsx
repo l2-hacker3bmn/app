@@ -24,7 +24,7 @@ export function ProfileSettings({ profile }: { profile: Profile | ProfileFragmen
 
   const [profileTitle, setProfileTitle] = useState(currentMetadata?.displayName || "");
   const [profileDescription, setProfileDescription] = useState(currentMetadata?.bio || "");
-  const [profileBackground, setProfileBackground] = useState(currentMetadata?.coverPicture?.raw.uri);
+
   const [defaultCategory, setDefaultCategory] = useState(
     currentMetadata?.attributes?.find((attr) => attr.key === "defaultCategory")?.value || "",
   );
@@ -68,7 +68,6 @@ export function ProfileSettings({ profile }: { profile: Profile | ProfileFragmen
     const metadata = profileMetadata({
       name: profileTitle || undefined,
       bio: profileDescription || undefined,
-      coverPicture: profileBackground || undefined,
       attributes,
       appId: "fountain",
     });
@@ -91,34 +90,17 @@ export function ProfileSettings({ profile }: { profile: Profile | ProfileFragmen
     } finally {
       setIsSaving(false);
     }
-  }, [
-    handle,
-    profileTitle,
-    profileDescription,
-    profileBackground,
-    defaultCategory,
-    enableComments,
-    autoPublish,
-    setProfileMetadata,
-  ]);
-
-  const handleBackgroundChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files?.[0] && handle) {
-      const file = e.target.files[0];
-      const uploadedUri = await uploadMetadata(file, handle);
-      setProfileBackground(uploadedUri);
-    }
-  };
+  }, [handle, profileTitle, profileDescription, enableComments, autoPublish, setProfileMetadata]);
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Profile Settings</CardTitle>
-        <CardDescription>Customize your profile preferences.</CardDescription>
+        <CardTitle>Blog Settings</CardTitle>
+        <CardDescription>Customize your blog preferences.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="space-y-2">
-          <Label htmlFor="profile-title">Profile Title</Label>
+          <Label htmlFor="profile-title">Blog Title</Label>
           <Input
             id="profile-title"
             value={profileTitle}
@@ -127,17 +109,13 @@ export function ProfileSettings({ profile }: { profile: Profile | ProfileFragmen
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="profile-description">Profile Description</Label>
+          <Label htmlFor="profile-description">Blog Description</Label>
           <Textarea
             id="profile-description"
             value={profileDescription}
             onChange={(e) => setProfileDescription(e.target.value)}
             placeholder="Your profile description"
           />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="profile-background">Profile Background</Label>
-          <Input id="profile-background" type="file" accept="image/*" onChange={handleBackgroundChange} />
         </div>
         <div className="space-y-2">
           <Label htmlFor="default-category">Default Category</Label>
