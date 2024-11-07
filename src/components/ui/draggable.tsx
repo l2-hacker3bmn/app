@@ -1,3 +1,4 @@
+/* eslint-disable tailwindcss/no-custom-classname */
 'use client';
 
 import React from 'react';
@@ -5,12 +6,12 @@ import React from 'react';
 import type { TEditor } from '@udecode/plate-common';
 import type { DropTargetMonitor } from 'react-dnd';
 
-import { cn, withRef } from '@udecode/cn';
+import { MemoizedChildren, cn, withRef } from '@udecode/cn';
 import {
   type PlateElementProps,
-  MemoizedChildren,
   useEditorPlugin,
   useEditorRef,
+  useElement,
   withHOC,
 } from '@udecode/plate-common/react';
 import {
@@ -26,20 +27,11 @@ import { GripVertical } from 'lucide-react';
 
 import { useMounted } from '@/hooks/use-mounted';
 
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipPortal,
-  TooltipProvider,
-  TooltipTrigger,
-} from './tooltip';
+import { BlockMenu } from './block-menu';
+import { Button } from './button';
+import { DraggableInsertHandle } from './draggable-insert-handler';
 
 export interface DraggableProps extends PlateElementProps {
-  /**
-   * Intercepts the drop handling. If `false` is returned, the default drop
-   * behavior is called after. If `true` is returned, the default behavior is
-   * not called.
-   */
   onDropHandler?: (
     editor: TEditor,
     props: {
@@ -77,12 +69,14 @@ export const Draggable = withHOC(
               <div
                 className={cn(
                   'slate-blockToolbar',
-                  'pointer-events-auto mr-1 flex items-center'
+                  'pointer-events-auto mr-0.5 flex items-center'
                 )}
               >
+                <DraggableInsertHandle />
+
                 <div
                   ref={handleRef}
-                  className="size-4"
+                  className="h-6"
                   data-key={mounted ? (element.id as string) : undefined}
                 >
                   <DragHandle />
@@ -115,7 +109,7 @@ const Gutter = React.forwardRef<
       ref={ref}
       className={cn(
         'slate-gutterLeft',
-        'absolute -top-px z-50 flex h-full -translate-x-full cursor-text opacity-0 hover:opacity-100 group-hover:opacity-100',
+        'absolute top-[3px] z-50 flex -translate-x-full cursor-text opacity-0 transition-opacity duration-100 ease-in hover:opacity-100 group-hover:opacity-100',
         isSelectionAreaVisible && 'hidden',
         className
       )}
@@ -127,31 +121,37 @@ const Gutter = React.forwardRef<
   );
 });
 
-const DragHandle = React.memo(() => {
+const DragHandle = React.memo(({ handleRef, ...props }: any) => {
   const editor = useEditorRef();
+  const element = useElement();
 
   return (
-    <TooltipProvider>
-      <Tooltip>
-        <TooltipTrigger type="button">
-          <GripVertical
-            className="size-4 text-muted-foreground"
-            onClick={(event) => {
-              event.stopPropagation();
-              event.preventDefault();
-            }}
-            onMouseDown={() => {
-              editor
-                .getApi(BlockSelectionPlugin)
-                .blockSelection?.resetSelectedIds();
-            }}
-          />
-        </TooltipTrigger>
-        <TooltipPortal>
-          <TooltipContent>Drag to move</TooltipContent>
-        </TooltipPortal>
-      </Tooltip>
-    </TooltipProvider>
+    <BlockMenu id={element.id as string} placement="left" animateZoom>
+      <Button
+        ref={handleRef}
+        {...props}
+        variant="ghost"
+        className="h-6 w-[18px] shrink-0 rounded-sm p-0"
+        onMouseDown={() => {
+          editor
+            .getApi(BlockSelectionPlugin)
+            .blockSelection.addSelectedRow(element.id as string);
+        }}
+        tabIndex={-1}
+        tooltip={
+          <div className="text-center">
+            Drag <span className="text-gray-400">to move</span>
+            <br />
+            Click <span className="text-gray-400">to open menu</span>
+          </div>
+        }
+        tooltipContentProps={{
+          side: 'bottom',
+        }}
+      >
+        <GripVertical className="size-4 text-muted-foreground/70" />
+      </Button>
+    </BlockMenu>
   );
 });
 
@@ -169,10 +169,10 @@ const DropLine = React.memo(
           {...state.props}
           className={cn(
             'slate-dropLine',
-            'absolute inset-x-0 h-0.5 opacity-100 transition-opacity',
+            'absolute inset-x-0 h-[3px] opacity-100 transition-opacity',
             'bg-brand/50',
-            state.dropLine === 'top' && '-top-px',
-            state.dropLine === 'bottom' && '-bottom-px',
+            state.dropLine === 'top' && 'top-[-2px]',
+            state.dropLine === 'bottom' && 'bottom-[-2px]',
             className
           )}
         >
