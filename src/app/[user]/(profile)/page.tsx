@@ -10,7 +10,7 @@ const UserPage = async ({ params }: { params: { user: string } }) => {
     return null;
   }
 
-  return <UserContent contentType="all" profile={profile} />;
+  return <UserContent contentType="articles" profile={profile} />;
 };
 
 export default UserPage;
