@@ -1,19 +1,12 @@
 import { Footer } from "@/components/navigation/footer";
+import { ArticleLayout } from "@/components/post/article-layout";
 
-import "@/styles/article.css";
-
-const UserPostLayout = async ({
-  children,
-  params,
-}: {
-  children: React.ReactNode;
-  params: { user: string };
-}) => {
+const UserPostLayout = async ({ children }: { children: React.ReactNode; params: { user: string } }) => {
   return (
-    <article className="max-w-full w-screen h-screen overflow-y-auto" id="scroll_container">
+    <ArticleLayout>
       {children}
       <Footer />
-    </article>
+    </ArticleLayout>
   );
 };
 
