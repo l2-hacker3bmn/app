@@ -73,9 +73,9 @@ import { YjsPlugin } from "@udecode/plate-yjs/react";
 import { Path } from "slate";
 import { toast } from "sonner";
 import { autoformatRules } from "./plugins/editor-autoformat";
-import { NormalizePlugin } from "./plugins/plate-normalization";
 import Prism from "prismjs";
 import { RenderAboveEditableYjs } from "./plugins/yjs-above-editable";
+import { NormalizePlugin } from "./plugins/editor-normalization";
 
 export const getEditorPlugins = (path: string, handle?: string, refreshToken?: string, readOnly?: boolean) => {
   const plugins = [...staticPlugins];
