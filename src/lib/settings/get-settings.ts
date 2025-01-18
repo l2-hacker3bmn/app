@@ -1,31 +1,10 @@
 import { cookies } from "next/headers";
 import { getTokenClaims } from "../auth/get-token-claims";
 import { createClient } from "../supabase/server";
+import { createServiceClient } from "../supabase/service";
+import { UserMetadata } from "./types";
 
-interface Settings {
-  metadata: {
-    blog?: {
-      title?: string;
-      about?: string;
-      showAuthor?: boolean;
-      showTags?: boolean;
-      showTitle?: boolean;
-      icon?: string;
-    };
-    app?: {
-      isSmoothScrolling?: boolean;
-      isBlurEnabled?: boolean;
-    };
-    theme?: {
-      name?: string;
-      customColor?: string;
-      customBackground?: string;
-    };
-  };
-  email?: string | null;
-}
-
-export async function getSettings(): Promise<Settings | null> {
+export async function getSettings(): Promise<UserMetadata | null> {
   const cookieStore = cookies();
   const token = cookieStore.get("appToken")?.value;
 
@@ -41,7 +20,7 @@ export async function getSettings(): Promise<Settings | null> {
   const db = await createClient();
   const { data, error } = await db
     .from("users")
-    .select("metadata, email")
+    .select("metadata")
     .eq("profileId", claims.user_metadata.profileId)
     .single();
 
@@ -54,8 +33,30 @@ export async function getSettings(): Promise<Settings | null> {
     return null;
   }
 
-  return {
-    metadata: data.metadata as Settings['metadata'],
-    email: data.email
-  };
+  return data.metadata as UserMetadata;
+}
+
+export async function getUserSettings(address: string): Promise<UserMetadata | null> {
+  try {
+    const db = await createServiceClient();
+    const { data, error } = await db
+      .from("users")
+      .select("metadata")
+      .eq("profileId", address)
+      .single();
+
+    if (error) {
+      console.error("Error fetching user settings:", error);
+      return null;
+    }
+
+    if (!data?.metadata) {
+      return null;
+    }
+
+    return data.metadata as UserMetadata;
+  } catch (error) {
+    console.error("Error fetching user settings:", error);
+    return null;
+  }
 }
