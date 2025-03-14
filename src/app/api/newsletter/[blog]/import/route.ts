@@ -2,9 +2,22 @@ import { getListById, importSubscribers } from "@/lib/listmonk/client";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { findBlogByIdentifier } from "@/lib/utils/find-blog-by-id";
+import { getTokenClaims } from "@/lib/auth/get-token-claims";
 
 export async function POST(req: NextRequest, { params }: { params: { blog: string } }) {
   try {
+    const token = req.cookies.get("appToken")?.value;
+    if (!token) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const claims = getTokenClaims(token);
+    if (!claims?.metadata?.address) {
+      return NextResponse.json({ error: "Invalid token" }, { status: 401 });
+    }
+
+    const userAddress = claims.metadata.address;
+
     const formData = await req.formData();
     const file = formData.get('file') as File;
 
@@ -22,6 +35,10 @@ export async function POST(req: NextRequest, { params }: { params: { blog: strin
     if (error || !blog) {
       console.error("Error fetching blog data:", error);
       return NextResponse.json({ error: "Blog not found" }, { status: 404 });
+    }
+
+    if (blog.owner !== userAddress) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
 
     if (!blog.mail_list_id) {
