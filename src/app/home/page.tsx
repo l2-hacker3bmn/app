@@ -1,10 +1,10 @@
-import { Separator } from "@/components/ui/separator";
 import { getUserProfile } from "@/lib/auth/get-user-profile";
 import { getLensClient } from "@/lib/lens/client";
 import { fetchPosts } from "@lens-protocol/client/actions";
 import { MainContentFocus, AnyPost } from "@lens-protocol/client";
 import { env } from "@/env";
 import { PaginatedArticleFeed } from "@/components/post/post-paginated-feed";
+import { FeedNavigation } from "@/components/navigation/feed-navigation";
 
 export async function generateMetadata() {
   return {
@@ -41,13 +41,7 @@ const home = async () => {
 
   return (
     <div className="flex flex-col mt-5 items-center justify-center w-full max-w-full sm:max-w-3xl md:max-w-4xl mx-auto">
-      <div
-        className="font-[family-name:var(--title-font)] text-[1.5rem] sm:text-[2rem] lg:text-[2.5rem] text-center font-normal overflow-hidden line-clamp-2 mb-6"
-      >
-        Home
-      </div>
-
-      <Separator className="w-64 bg-primary mt-1" />
+      <FeedNavigation />
 
       <div className="flex flex-col my-4 items-center w-full">
         <PaginatedArticleFeed
